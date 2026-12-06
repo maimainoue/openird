@@ -1,0 +1,74 @@
+# OpenIRD: PIX-BR310W（PIXELA。Renesas EMMA3SEP, MIPS 4KEc＝MIPS32r2 BE・FPU 無し）
+# 【暫定・未検証】SB-TV06-WRIP の defconfig を土台にした、起動（Linux が上がるところ）までの設定。
+# ビルド: make BOARD=emma3sep_pixela_pix-br310w          （rootfs と救助用 initramfs）
+#         make kernel BOARD=emma3sep_pixela_pix-br310w   （カーネル。先に上を通すこと）
+# 出力:   output/<BOARD>/images/rootfs.img    … mtd3 用（squashfs 3.1 BE）
+#         output/<BOARD>/images/rescue.cpio   … カーネルに埋め込む救助用 initramfs
+#         output/<BOARD>/vmlinux.img          … mtd2 用（uImage）
+#
+# 実機で確かめていないこと（この設定では前提にしているだけ）:
+#   - 区画配置・uImage の契約・書き込み長（SB-TV06 / YB1 と同じとみなしている）
+#   - 起動引数 PRODUCT_FWIDS（FWID）。LED・再起動・USB 電源の GPIO は FWID で選ぶ
+#   - MAC アドレスの置き場所（board.conf の MAC_MTD）
+# 基板は TVB3200 REVB（SB-TV06 は TVB3000 REVB）。復調器は TC90522XBG（SB-TV06 は TC90532）、
+# チューナは MxL601 ×2 と、型番未同定の D2832A（02832A の可能性）×2（写真・2026-12-07）。SB-TV06 のフロントエンド
+# （fe_wrip）はこの組み合わせで動くと分かっていないので、チューナのパッケージは入れていない。
+# 純正 fw 1.0.1 r2（機器の UPnP）・族タグ BR310L（更新コンテナ）。
+
+# --- アーキテクチャ / toolchain ---
+# FPU が無いので soft-float（musl）。toolchain は Buildroot に作らせる。
+BR2_mips=y
+BR2_mips_32r2=y
+BR2_MIPS_SOFT_FLOAT=y
+BR2_TOOLCHAIN_BUILDROOT_MUSL=y
+# C++ も（アドオンを C++ で書けるように。SDK に g++ と静的な libstdc++.a が入る）
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+BR2_KERNEL_HEADERS_5_10=y
+
+# --- ダウンロードの完全性（全ソースを .hash で検証） ---
+BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
+
+# --- 静的リンク・サイズ優先 ---
+# 同じ BusyBox を救助用 initramfs（カーネルに埋め込む・3.0MB の枠）にも入れるため。
+BR2_STATIC_LIBS=y
+BR2_OPTIMIZE_S=y
+
+# --- system ---
+BR2_TARGET_GENERIC_HOSTNAME="openird"
+BR2_TARGET_GENERIC_ISSUE="OpenIRD"
+BR2_INIT_BUSYBOX=y
+# 2.6.27 は devtmpfs 無し → squashfs に静的 /dev を持ち、起動時に tmpfs へ写す（preinit）
+BR2_ROOTFS_DEVICE_CREATION_STATIC=y
+BR2_ROOTFS_STATIC_DEVICE_TABLE="system/device_table_dev.txt $(BR2_EXTERNAL_IRD_RENESAS_PATH)/board/emma3sep/device_table_dev.txt"
+# / は preinit が組み立てる（squashfs + yaffs2 を unionfs で重ねる）。getty も使わない
+# BR2_TARGET_GENERIC_REMOUNT_ROOTFS_RW is not set
+# BR2_TARGET_GENERIC_GETTY is not set
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_IRD_RENESAS_PATH)/board/emma3sep/rootfs_overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_IRD_RENESAS_PATH)/board/emma3sep/post-build.sh"
+BR2_ROOTFS_POST_FAKEROOT_SCRIPT="$(BR2_EXTERNAL_IRD_RENESAS_PATH)/board/emma3sep/post-fakeroot.sh"
+BR2_ROOTFS_POST_IMAGE_SCRIPT="$(BR2_EXTERNAL_IRD_RENESAS_PATH)/board/emma3sep/post-image.sh"
+# post スクリプトはファミリー共通。機種名はここから渡す
+BR2_ROOTFS_POST_SCRIPT_ARGS="emma3sep_pixela_pix-br310w"
+
+# --- packages ---
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_IRD_RENESAS_PATH)/board/emma3sep/busybox.fragment"
+# ネットワークは ird-base-files の S40network（フォールバック IP → DHCP）
+# BR2_PACKAGE_IFUPDOWN_SCRIPTS is not set
+BR2_PACKAGE_IRD_BASE_FILES=y
+# アドオン（実行時パッケージ）のインストーラ。リポジトリは 1 つも焼かない（docs/addon.md）
+BR2_PACKAGE_IRD_ADDON=y
+BR2_PACKAGE_OPENWRT_MTD=y
+BR2_PACKAGE_DROPBEAR=y
+BR2_PACKAGE_DROPBEAR_DISABLE_REVERSEDNS=y
+# チューナ: 無し。フロントエンド（TC90522 / MxL601 / D2832A）が未検証のため、起動スクリプトも入れない。
+# 観察が済んだら BR2_PACKAGE_IRD_TUNER_EMMA3SEP=y を足す。
+# BR2_PACKAGE_IRD_TUNER_EMMA3SEP is not set
+
+# カードリーダー（/dev/irdcard0）を PC/SC で使う静的な pcsc-lite。カードスロットの
+# 無い機種では pcscd は起動しない（ファミリーでパッケージをそろえておく）
+BR2_PACKAGE_IRD_PCSC=y
+
+# --- rootfs イメージ ---
+# ベンダカーネルの squashfs は 3.1 BE。Buildroot の mksquashfs(4.x) では作れないので、
+# post-fakeroot.sh が pin した squashfs-tools 3.4 で固める（tar は fakeroot を回すためだけ）。
+BR2_TARGET_ROOTFS_TAR=y
