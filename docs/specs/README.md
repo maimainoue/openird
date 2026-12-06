@@ -34,6 +34,7 @@ clean-room のファイアウォール。観察 → 実装の間に挟む「文�
 | [sb-tv06-wrip-frontend.md](sb-tv06-wrip-frontend.md) | SB-TV06-WRIP のフロントエンド（TC90532＋MxL601RF＋TDA8263HN の I2C の線上の手順・電源・選局・状態・衛星の TS の選択） | 機構 | `specified` |
 | [sb-tv06-wrip-card-slot.md](sb-tv06-wrip-card-slot.md) | SB-TV06-WRIP のカードの口（裏 CPU の SCARD コマンド・リセット・ATR・コマンドの往復・合図と結果の場所。運び役だけ） | 機構 | `specified` |
 | [emma3sep-card-reader.md](emma3sep-card-reader.md) | EMMA3SEP のカードリーダー（`/dev/irdcard0` の口・FW との手順と在否の追い方・静的な pcscd への組み込み） | 契約 | `specified` |
+| [pix-br310w-signal-flow.md](pix-br310w-signal-flow.md) | PIX-BR310W のハードウェア同定と受信経路の見立て（基板 TVB3200・TC90522・MxL601×2・未同定の衛星チューナ・CN606・純正更新コンテナ） | 機種 | `observing` |
 
 ## 実装状態の宣言（`openird-spec` ヘッダ）
 
