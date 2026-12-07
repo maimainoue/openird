@@ -1,5 +1,5 @@
 {
-  "_status": "暫定・未検証。SB-TV06-WRIP の定義を土台にした。実機（基板写真・UPnP・純正アプリ同梱の更新コンテナのヘッダ）で確かめたのは model / board_rev / soc / family_tag / container / 版数だけ。区画・uImage・書き込み長・FWID・ブートローダは SB-TV06 / YB1 と同じとみなしているだけで、PIX-BR310W では未確認（シリアルのブートログと、更新コンテナの write スクリプトの観察が要る）。",
+  "_status": "暫定。ブートログ（2026-12-07）で bootloader・FWID・NAND 128MiB・uImage の load/entry・kernel offset 0x600000 は確認済み。以下は従来の記述: SB-TV06-WRIP の定義を土台にした。実機（基板写真・UPnP・純正アプリ同梱の更新コンテナのヘッダ）で確かめたのは model / board_rev / soc / family_tag / container / 版数だけ。区画・uImage・書き込み長・FWID・ブートローダは SB-TV06 / YB1 と同じとみなしているだけで、PIX-BR310W では未確認（シリアルのブートログと、更新コンテナの write スクリプトの観察が要る）。",
   "board": "pix-br310w",
   "defconfig": "emma3sep_pixela_pix-br310w",
   "model": "PIX-BR310W",
@@ -8,13 +8,13 @@
   "board_rev": "TVB3200 REVB",
   "arch": "mips", "cpu": "mips32r2", "endian": "big",
   "kernel_version": "2.6.27.39",
-  "bootloader": null,
-  "product_fwids": null,
-  "_unknown_note": "bootloader と product_fwids はシリアルのブートログを採るまで不明（SB-TV06 は PIX_AIRTUNER_BR310L）。",
+  "bootloader": "u-boot 2014.2.25.00-emma3sep-01-svnRev.56",
+  "product_fwids": "PIX_AIRTUNER_BR310W",
+  "_boot_note": "bootloader・product_fwids・NAND 容量・uImage の load/entry・kernel の読み出し offset は、実機のシリアルのブートログ（2026-12-07）で確認。SB-TV06 は svnRev.16 / PIX_AIRTUNER_BR310L で、別。",
   "nvm": {
     "type": "nand", "part": "Toshiba TC58DVG02D5TA00",
     "size": "0x8000000", "erasesize": "0x20000", "pagesize": "0x800", "oobsize": "0x40",
-    "_note": "型番は基板の裏面の写真で確認（IC202・TSOP48・2026-12-07）。SB-TV06 / YB1 と同じ型番。容量（1Gb=128MB）はそれらの記録からの推定で、BR310W のブートログ（NAND: 128 MiB）では未確認。"
+    "_note": "型番は基板の裏面の写真で確認（IC202・TSOP48・2026-12-07）。SB-TV06 / YB1 と同じ型番。容量はブートログの「NAND: 128 MiB」・「Loading from NAND 128MiB 3,3V 8-bit」で確認（2026-12-07）。区画の並びは未確認。"
   },
 
   "_provenance": "（以下は SB-TV06-WRIP の定義の出典のまま。PIX-BR310W 自身の観察ではない）区画表・factory 書き込み表: 純正コンテナ POE-BR310L-SB1_v1.0.2 の payload/write1Gb.sh から直接読み取り（temp/br310l/payload/、2026-09-26）。区画名: vmlinux.img を伸長したベンダカーネルに埋まる区画名文字列（[ 0]Boot loader … [10]）と一致。offset 体系は YB1（GPL nand_emma_ptt_1Gb.h）と一致を確認。uImage 契約: 実機 U-Boot ブートログの実測（load 82280000 / entry 822841b0）。族タグ: probe-factory = LINDBERG_UPDATE_v1b v1.0.2、h38=SHA-1(body) 検証済み。",
